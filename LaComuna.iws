@@ -4,7 +4,16 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e8fdd6bb-3ecb-48eb-83dd-7775c76b4ed3" name="Changes" comment="" />
+    <list default="true" id="e8fdd6bb-3ecb-48eb-83dd-7775c76b4ed3" name="Changes" comment="bdd">
+      <change beforePath="$PROJECT_DIR$/LaComuna.iws" beforeDir="false" afterPath="$PROJECT_DIR$/LaComuna.iws" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/controllers/Application.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/Application.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models/Pedido.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/Pedido.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/conf/routes" beforeDir="false" afterPath="$PROJECT_DIR$/conf/routes" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tmp/bytecode/DEV/controllers.Application" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/bytecode/DEV/controllers.Application" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tmp/bytecode/DEV/models.User" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/bytecode/DEV/models.User" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tmp/classes/controllers/Application.class" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/classes/controllers/Application.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tmp/classes/models/User.class" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/classes/models/User.class" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -17,67 +26,86 @@
       </list>
     </option>
   </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;aaronmarcos64&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/aaronmarcos64/LaComuna.git&quot;,
+    &quot;accountId&quot;: &quot;03eb8e56-13a2-494a-8411-b2ac9ebc0f82&quot;
+  }
+}</component>
   <component name="HighlightingSettingsPerFile">
     <setting file="jar://$PROJECT_DIR$/../framework/play-1.5.3.jar!/ehcache.xml" root0="SKIP_INSPECTION" />
     <setting file="jar://$PROJECT_DIR$/../framework/play-1.5.3.jar!/log4j.properties" root0="SKIP_INSPECTION" />
   </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000000000037663" />
-      <entry key="MS500" value="1.0051901789613145" />
-      <entry key="S2" value="1.2684080987528896" />
-      <entry key="S5" value="1.5922648627825038" />
-      <entry key="S10" value="1.8298505497070288" />
-      <entry key="S30" value="2.726509838151822" />
-      <entry key="S60" value="3.5173112865839693" />
-      <entry key="M2" value="4.312610777189165" />
-      <entry key="M5" value="7.2644721886211" />
-      <entry key="M10" value="13.830976844093794" />
-      <entry key="M15" value="21.28726130608501" />
-      <entry key="M30" value="41.86089510668649" />
-      <entry key="H1" value="70.23823711874236" />
-      <entry key="H2" value="99.32028153514806" />
-      <entry key="H4" value="121.8076024828296" />
-      <entry key="D1" value="150.02783816940243" />
-      <entry key="W1" value="193.81453329055842" />
-    </decayedCancelled>
-    <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
-      <entry key="S2" value="6.307538444452783E-138" />
-      <entry key="S5" value="1.3180866533638945E-55" />
-      <entry key="S10" value="3.630546313385763E-28" />
-      <entry key="S30" value="7.133850334259818E-10" />
-      <entry key="S60" value="2.670927787458945E-5" />
-      <entry key="M2" value="0.005174536859673506" />
-      <entry key="M5" value="0.14625015032845481" />
-      <entry key="M10" value="0.8079209961296923" />
-      <entry key="M15" value="1.7972848937609713" />
-      <entry key="M30" value="5.098097280126525" />
-      <entry key="H1" value="11.184601419825585" />
-      <entry key="H2" value="18.83868834932678" />
-      <entry key="H4" value="25.371405017689966" />
-      <entry key="D1" value="33.27591924903878" />
-      <entry key="W1" value="36.6908546768982" />
+      <entry key="S2" value="4.420004880201396E-168" />
+      <entry key="S5" value="1.6269663242259965E-67" />
+      <entry key="S10" value="7.516938383341654E-34" />
+      <entry key="S30" value="2.5471107395762712E-11" />
+      <entry key="S60" value="1.173469418357092E-5" />
+      <entry key="M2" value="0.009397668990891098" />
+      <entry key="M5" value="0.8220287455097555" />
+      <entry key="M10" value="5.3147767195922935" />
+      <entry key="M15" value="10.948633136380673" />
+      <entry key="M30" value="26.91700729240186" />
+      <entry key="H1" value="58.681459649083585" />
+      <entry key="H2" value="110.39090279167583" />
+      <entry key="H4" value="165.6999756783094" />
+      <entry key="D1" value="247.43446272544094" />
+      <entry key="W1" value="304.05735742324373" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0000000000000728" />
+      <entry key="S60" value="1.0000003194810996" />
+      <entry key="M2" value="1.0007523927610726" />
+      <entry key="M5" value="1.0934203230029653" />
+      <entry key="M10" value="1.5489593496651897" />
+      <entry key="M15" value="2.057615669428824" />
+      <entry key="M30" value="3.5158527291808817" />
+      <entry key="H1" value="7.170148062268167" />
+      <entry key="H2" value="15.036546773830292" />
+      <entry key="H4" value="25.11497808418983" />
+      <entry key="D1" value="41.48864037499572" />
+      <entry key="W1" value="47.24430604077386" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.8010698775916828" />
-      <entry key="MS500" value="0.9612086377387297" />
-      <entry key="S2" value="1.2494067864700207" />
-      <entry key="S5" value="1.5805848171894903" />
-      <entry key="S10" value="1.819706138683193" />
-      <entry key="S30" value="2.7112328503226477" />
-      <entry key="S60" value="3.5042847777382415" />
-      <entry key="M2" value="4.308122978306411" />
-      <entry key="M5" value="7.398487538061023" />
-      <entry key="M10" value="14.622191732306801" />
-      <entry key="M15" value="23.06559751227235" />
-      <entry key="M30" value="46.93893417893759" />
-      <entry key="H1" value="81.40483944805678" />
-      <entry key="H2" value="118.14541474542511" />
-      <entry key="H4" value="147.17035055949253" />
-      <entry key="D1" value="183.30192751559295" />
-      <entry key="W1" value="230.5050768429275" />
+      <entry key="MS100" value="1.9905086469602585E-12" />
+      <entry key="MS500" value="0.0045687018127029185" />
+      <entry key="S2" value="0.25998494709833897" />
+      <entry key="S5" value="0.5834172708682374" />
+      <entry key="S10" value="0.7638175638647211" />
+      <entry key="S30" value="0.9141059733476142" />
+      <entry key="S60" value="0.9561007605061483" />
+      <entry key="M2" value="0.9878571187524801" />
+      <entry key="M5" value="1.9026006387251921" />
+      <entry key="M10" value="6.84576375063393" />
+      <entry key="M15" value="12.984510258314577" />
+      <entry key="M30" value="30.40925632742432" />
+      <entry key="H1" value="65.8296030231408" />
+      <entry key="H2" value="125.40888146481436" />
+      <entry key="H4" value="190.80161087515998" />
+      <entry key="D1" value="288.9198704333759" />
+      <entry key="W1" value="351.30112989559" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -88,28 +116,31 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/aaron/OneDrive/Escritorio/UPC/3A/PES/play-1.5.3/LaComuna&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;build.tools&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/aaron/OneDrive/Escritorio/UPC/3A/PES/play-1.5.3/LaComuna",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "build.tools",
+    "to.speed.mode.migration.done": "true"
   }
-}</component>
+}]]></component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -128,12 +159,26 @@
       <workItem from="1791535742430" duration="10629000" />
       <workItem from="1792433022690" duration="3859000" />
       <workItem from="1793307984426" duration="1937000" />
-      <workItem from="1793957651515" duration="635000" />
+      <workItem from="1793957651515" duration="8470000" />
+      <workItem from="1796137632457" duration="826000" />
     </task>
+    <task id="LOCAL-00001" summary="bdd">
+      <option name="closed" value="true" />
+      <created>1793960181136</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1793960181137</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="bdd" />
+    <option name="LAST_COMMIT_MESSAGE" value="bdd" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

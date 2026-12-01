@@ -1,5 +1,7 @@
 
 package controllers;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import play.*;
 import play.mvc.*;
 
@@ -76,7 +78,41 @@ public class Application extends Controller {
             p.delete();
         }
     }
-    //Service inicio de sesión
+    //Service formulario de inicio de sesión
+    public static void loginForm() {
+        render();
+    }
+    //service cerrar sesión
+    public static void logout() {
 
-
+    }
+    //service iniciar sesión
+    public static void login(String n, String pw) {
+        User u = User.find("byNombreAndPassword", n, pw).first();
+        if (u != null) {
+            renderText("Benvingut " + u.nombre + "! Inici de sessió correcte" );
+        }
+        else {
+            renderText("Credencials incorrectes");
+        }
+    }
+    //Service mostrar productes comprats mes de N cops
+    public static void productosPorVentas(int n) {
+        List<Comida> comidas = Comida.findAll();
+        JsonArray arrayJson = new JsonArray();
+        for (Comida c: comidas) {
+            int cont = 0;
+            List<LineaPedido> lineapedidos = LineaPedido.find("byComida.id", c.id).fetch();
+            for (LineaPedido l: lineapedidos) {
+                cont += l.cantidad;
+            }
+            if (cont >= n) {
+                JsonObject item = new JsonObject();
+                item.addProperty("nombre", c.nombre);
+                item.addProperty("totalVentas", cont);
+                arrayJson.add(item);
+            }
+        }
+        renderJSON(arrayJson);
+    }
 }
