@@ -1,6 +1,5 @@
 
 package models;
-import groovyjarjarpicocli.CommandLine;
 import play.db.jpa.Model;
 import javax.persistence.Entity;
 import javax.persistence.ManyToOne;

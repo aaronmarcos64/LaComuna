@@ -1,0 +1,41 @@
+#{extends 'main.html' /}
+#{set title:'Iniciar Sessió - La Comuna' /}
+
+<div style="max-width: 400px; margin: 40px auto; font-family: sans-serif;">
+    <h2>Iniciar Sessió</h2>
+
+    #{if flash.error}
+    <p style="color: red; background: #fee; padding: 10px; border-radius: 4px;">${flash.error}</p>
+    #{/if}
+    <p id="jsErrorLogin" style="display:none; color: red; background: #fee; padding: 10px; border-radius: 4px;"></p>
+
+    #{form @Application.login(), onsubmit:'return validarLogin()'}
+    <div style="margin-bottom: 12px;">
+        <label for="n">Usuari:</label><br>
+        <input type="text" id="n" name="n" placeholder="Nombre" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+    <div style="margin-bottom: 15px;">
+        <label for="pw">Contrasenya:</label><br>
+        <input type="password" id="pw" name="pw" placeholder="Contraseña" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+    <button type="submit" style="padding: 10px 16px; cursor: pointer;">Entrar</button>
+    <a href="@{Application.registreForm()}" style="margin-left: 10px;">Crear compte</a> |
+    <a href="@{Application.index()}">Inici</a>
+    #{/form}
+</div>
+
+<script>
+    function validarLogin() {
+        var user = document.getElementById("n").value.trim();
+        var pass = document.getElementById("pw").value.trim();
+        var boxError = document.getElementById("jsErrorLogin");
+
+        if (user === "" || pass === "") {
+            boxError.innerText = "Error JS: Has d'omplir l'usuari i la contrasenya.";
+            boxError.style.display = "block";
+            return false;
+        }
+        boxError.style.display = "none";
+        return true;
+    }
+</script>

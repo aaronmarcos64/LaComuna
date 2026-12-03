@@ -1,15 +1,34 @@
 # Routes
-# This file defines all application routes (Higher priority routes first)
 # ~~~~
 
 # Home page
 GET     /                                       Application.index
-GET     /                                       Application.initbd
+GET     /initbd                                 Application.initbd
+
+# Autenticación y Registro
+GET     /login                                  Application.loginForm
+POST    /login                                  Application.login
+GET     /logout                                 Application.logout
+GET     /registre                               Application.registreForm
+POST    /registre                               Application.registre
+
+# Alta y Baja de Comidas (Carta)
+POST    /comida/alta                            Application.altaComida
+GET     /comida/baja/{id}                       Application.bajaComida
+
+# Alta y Baja de Pedidos
+POST    /pedido/crear                           Application.crearPedido
+GET     /pedido/baja/{id}                       Application.bajaPedido
+GET     /pedido/borrarUltimo                    Application.deleteUltimoPedido
+
+# Consultas AJAX / JSON
+GET     /api/ventas                             Application.productosPorVentas
+GET     /cliente/platos                    Application.platosDeCliente
 
 # Ignore favicon requests
 GET     /favicon.ico                            404
 
-# Map static resources from the /app/public folder to the /public path
+# Map static resources
 GET     /public/                                staticDir:public
 
 # Catch all

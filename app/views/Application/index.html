@@ -1,4 +1,189 @@
 #{extends 'main.html' /}
-#{set title:'Home' /}
+#{set title:'La Comuna - Inici' /}
 
-#{welcome /}
+<div style="max-width: 900px; margin: 20px auto; font-family: sans-serif; line-height: 1.5;">
+    <header style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 10px;">
+        <h1>🍔 La Comuna</h1>
+        <div>
+            #{if usuarioConectado}
+            <span>Hola, <strong>${usuarioConectado.nombre}</strong> (${usuarioConectado.mail})</span> |
+            <a href="@{Application.logout()}">Tancar sessió</a>
+            #{/if}
+            #{else}
+            <a href="@{Application.loginForm()}">Iniciar sessió</a> |
+            <a href="@{Application.registreForm()}">Registrar-se</a>
+            #{/else}
+        </div>
+    </header>
+
+    #{if flash.success}
+    <p style="color: #155724; background: #d4edda; padding: 10px; border-radius: 4px; margin-top: 15px;">${flash.success}</p>
+    #{/if}
+    #{if flash.error}
+    <p style="color: #721c24; background: #f8d7da; padding: 10px; border-radius: 4px; margin-top: 15px;">${flash.error}</p>
+    #{/if}
+
+    <!-- SECCIÓN 1: CARTA CON FILTROS JAVASCRIPT -->
+    <h2>Carta disponible</h2>
+    <div style="background: #f4f4f4; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+        <strong>Filtrar carta (JavaScript):</strong>
+        <input type="text" id="filtroNombre" onkeyup="filtrarCarta()" placeholder="Cercar per nom..." style="padding: 5px; margin-left: 8px;">
+        <input type="number" id="filtroPrecioMax" oninput="filtrarCarta()" placeholder="Preu màxim (€)" step="0.5" style="padding: 5px; width: 130px; margin-left: 8px;">
+        <button type="button" onclick="resetFiltros()" style="padding: 5px 10px; cursor: pointer;">Netejar filtres</button>
+    </div>
+
+    <ul id="listaComidas">
+        #{list items:comidas, as:'comida'}
+        <li class="item-comida" data-nombre="${comida.nombre.toLowerCase()}" data-precio="${comida.precio}" style="margin-bottom: 14px; border-bottom: 1px solid #eee; padding-bottom: 8px;">
+            <strong>${comida.nombre}</strong> — <span>${comida.precio} €</span>
+            <a href="@{Application.bajaComida(comida.id)}" onclick="return confirm('Segur que vols eliminar aquest plat?')" style="color: #c00; font-size: 12px; margin-left: 10px;">[Eliminar plat]</a>
+            <br>
+            <small style="color: #555;">
+                Ingredients:
+                #{list items:comida.lineascomida, as:'lc'}
+                ${lc.cantidad}x ${lc.ingrediente.nombre} (Stock: ${lc.ingrediente.stock})${lc_isLast ? '' : ', '}
+                #{/list}
+            </small>
+
+            #{if usuarioConectado}
+            #{form @Application.crearPedido(), style:'margin-top: 6px;'}
+            <input type="hidden" name="comidaId" value="${comida.id}">
+            <input type="number" name="cantidad" value="1" min="1" max="10" style="width: 55px; padding: 4px;">
+            <button type="submit" style="padding: 4px 10px; cursor: pointer;">Demanar</button>
+            #{/form}
+            #{/if}
+        </li>
+        #{/list}
+    </ul>
+
+    <!-- SECCIÓN 2: ALTA DE NUEVO PLATO CON VALIDACIÓN JS -->
+    <div style="background: #fafafa; border: 1px solid #ddd; padding: 12px; border-radius: 5px; margin-top: 15px;">
+        <h3 style="margin-top: 0;">➕ Alta de nou plat a la carta</h3>
+        <p id="jsErrorPlato" style="display:none; color: red;"></p>
+        #{form @Application.altaComida(), onsubmit:'return validarAltaPlato()'}
+        <input type="text" id="nuevoNombre" name="nombre" placeholder="Nom del plat (ex: Burger Bacon)" style="padding: 6px;">
+        <input type="number" id="nuevoPrecio" name="precio" placeholder="Preu (€)" step="0.5" style="padding: 6px; width: 90px;">
+        <select name="ingredienteId" style="padding: 6px;">
+            #{list items:ingredientes, as:'ing'}
+            <option value="${ing.id}">${ing.nombre} (estoc: ${ing.stock})</option>
+            #{/list}
+        </select>
+        <input type="number" name="cantidadIngrediente" value="1" min="1" max="5" style="padding: 6px; width: 55px;" title="Quantitat d'ingredient">
+        <button type="submit" style="padding: 6px 12px; cursor: pointer;">Afegir plat</button>
+        #{/form}
+    </div>
+
+    <hr>
+
+    <!-- SECCIÓN 3: HISTORIAL Y BAJA DE PEDIDOS -->
+    <h2>Historial de Comandes</h2>
+    #{if pedidos}
+    <ul>
+        #{list items:pedidos, as:'pedido'}
+        <li style="margin-bottom: 10px;">
+            <strong>Comanda #${pedido.id}</strong> — Client: ${pedido.usuario?.nombre} | Total: ${pedido.precio_total} €
+            <a href="@{Application.bajaPedido(pedido.id)}" style="color: #c00; font-size: 12px; margin-left: 8px;">[Eliminar comanda]</a>
+            <ul>
+                #{list items:pedido.lineaspedido, as:'lp'}
+                <li>${lp.cantidad}x ${lp.comida.nombre} (${lp.precio_unitario} €)</li>
+                #{/list}
+            </ul>
+        </li>
+        #{/list}
+    </ul>
+    #{/if}
+    #{else}
+    <p>No hi ha comandes registrades.</p>
+    #{/else}
+
+    <hr>
+
+    <!-- SECCIÓN 4: CONSULTA AJAX (SEMANA 8) Y ACCIONES DE SERVIDOR -->
+    <h3>📊 Consulta AJAX: Productes més venuts</h3>
+    <div style="background: #eef6ff; padding: 12px; border-radius: 5px;">
+        <label for="minVentas">Vendes mínimes (N):</label>
+        <input type="number" id="minVentas" value="1" min="1" style="width: 60px; padding: 5px;">
+        <button type="button" onclick="consultarVentasAjax()" style="padding: 5px 12px; cursor: pointer;">Consultar per AJAX</button>
+        <ul id="resultadoAjax" style="margin-top: 10px; margin-bottom: 0;"></ul>
+    </div>
+
+    <h3>🔍 Consultar comandes d'un client (per nom)</h3>
+    <div style="background: #f9f9f9; border: 1px solid #ddd; padding: 12px; border-radius: 5px; margin-bottom: 15px;">
+        <form action="@{Application.platosDeCliente()}" method="GET" target="_blank">
+            <label for="nombreCliente">Nom del client:</label>
+            <input type="text" id="nombreCliente" name="nombre" placeholder="Ex: Aaron o Yerald" required style="padding: 5px; margin-left: 6px;">
+            <button type="submit" style="padding: 5px 12px; cursor: pointer;">Consultar comandes</button>
+        </form>
+    </div>
+
+    <h3>⚙️ Administració de Base de Dades</h3>
+    <p>
+        <a href="@{Application.initbd()}">🔄 Reiniciar BD (initbd)</a> |
+        <a href="@{Application.deleteUltimoPedido()}">🗑️ Esborrar última comanda</a>
+    </p>
+</div>
+
+<script>
+    // 1. Filtro dinámico en JavaScript (Nombre + Precio máximo)
+    function filtrarCarta() {
+        var texto = document.getElementById("filtroNombre").value.toLowerCase();
+        var precioMax = parseFloat(document.getElementById("filtroPrecioMax").value);
+        var items = document.getElementsByClassName("item-comida");
+
+        for (var i = 0; i < items.length; i++) {
+            var nombre = items[i].getAttribute("data-nombre");
+            var precio = parseFloat(items[i].getAttribute("data-precio"));
+
+            var cumpleNombre = nombre.indexOf(texto) !== -1;
+            var cumplePrecio = isNaN(precioMax) || precio <= precioMax;
+
+            items[i].style.display = (cumpleNombre && cumplePrecio) ? "" : "none";
+        }
+    }
+
+    function resetFiltros() {
+        document.getElementById("filtroNombre").value = "";
+        document.getElementById("filtroPrecioMax").value = "";
+        filtrarCarta();
+    }
+
+    // 2. Validación de formulario Alta de Plato en JavaScript
+    function validarAltaPlato() {
+        var nombre = document.getElementById("nuevoNombre").value.trim();
+        var precio = parseFloat(document.getElementById("nuevoPrecio").value);
+        var err = document.getElementById("jsErrorPlato");
+
+        if (nombre.length < 3) {
+            err.innerText = "Error JS: El nom del plat ha de tenir almenys 3 caràcters.";
+            err.style.display = "block";
+            return false;
+        }
+        if (isNaN(precio) || precio <= 0) {
+            err.innerText = "Error JS: El preu ha de ser major que 0 €.";
+            err.style.display = "block";
+            return false;
+        }
+        err.style.display = "none";
+        return true;
+    }
+
+    // 3. Consulta AJAX usando jQuery (incluido en main.html)
+    function consultarVentasAjax() {
+        var n = document.getElementById("minVentas").value;
+        var lista = document.getElementById("resultadoAjax");
+        lista.innerHTML = "<li>Carregant dades...</li>";
+
+        $.getJSON("@{Application.productosPorVentas()}", { n: n }, function(data) {
+            lista.innerHTML = "";
+            if (data.length === 0) {
+                lista.innerHTML = "<li>Cap producte amb " + n + " o més vendes.</li>";
+                return;
+            }
+            for (var i = 0; i < data.length; i++) {
+                var li = document.createElement("li");
+                li.innerText = data[i].nombre + " — Total venuts: " + data[i].totalVentas + " unitats";
+                lista.appendChild(li);
+            }
+        });
+    }
+</script>

@@ -4,15 +4,20 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e8fdd6bb-3ecb-48eb-83dd-7775c76b4ed3" name="Changes" comment="bdd">
+    <list default="true" id="e8fdd6bb-3ecb-48eb-83dd-7775c76b4ed3" name="Changes" comment="services">
+      <change afterPath="$PROJECT_DIR$/app/jobs/Bootstrap.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/views/Application/loginForm.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/views/Application/registreForm.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/LaComuna.iws" beforeDir="false" afterPath="$PROJECT_DIR$/LaComuna.iws" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/controllers/Application.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/controllers/Application.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/Pedido.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/Pedido.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models/LineaPedido.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/LineaPedido.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/views/Application/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/views/Application/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conf/routes" beforeDir="false" afterPath="$PROJECT_DIR$/conf/routes" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tmp/bytecode/DEV/_app_views_Application_index.html" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/bytecode/DEV/_app_views_Application_index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tmp/bytecode/DEV/controllers.Application" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/bytecode/DEV/controllers.Application" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tmp/bytecode/DEV/models.User" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/bytecode/DEV/models.User" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tmp/bytecode/DEV/models.LineaPedido" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/bytecode/DEV/models.LineaPedido" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tmp/classes/controllers/Application.class" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/classes/controllers/Application.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tmp/classes/models/User.class" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/classes/models/User.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tmp/classes/models/LineaPedido.class" beforeDir="false" afterPath="$PROJECT_DIR$/tmp/classes/models/LineaPedido.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,6 +28,7 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Class" />
+        <option value="HTML File" />
       </list>
     </option>
   </component>
@@ -51,61 +57,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="4.420004880201396E-168" />
-      <entry key="S5" value="1.6269663242259965E-67" />
-      <entry key="S10" value="7.516938383341654E-34" />
-      <entry key="S30" value="2.5471107395762712E-11" />
-      <entry key="S60" value="1.173469418357092E-5" />
-      <entry key="M2" value="0.009397668990891098" />
-      <entry key="M5" value="0.8220287455097555" />
-      <entry key="M10" value="5.3147767195922935" />
-      <entry key="M15" value="10.948633136380673" />
-      <entry key="M30" value="26.91700729240186" />
-      <entry key="H1" value="58.681459649083585" />
-      <entry key="H2" value="110.39090279167583" />
-      <entry key="H4" value="165.6999756783094" />
-      <entry key="D1" value="247.43446272544094" />
-      <entry key="W1" value="304.05735742324373" />
-    </decayedCancelled>
-    <decayedSelected>
       <entry key="MS100" value="1.0" />
       <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.0000000000000728" />
-      <entry key="S60" value="1.0000003194810996" />
-      <entry key="M2" value="1.0007523927610726" />
-      <entry key="M5" value="1.0934203230029653" />
-      <entry key="M10" value="1.5489593496651897" />
-      <entry key="M15" value="2.057615669428824" />
-      <entry key="M30" value="3.5158527291808817" />
-      <entry key="H1" value="7.170148062268167" />
-      <entry key="H2" value="15.036546773830292" />
-      <entry key="H4" value="25.11497808418983" />
-      <entry key="D1" value="41.48864037499572" />
-      <entry key="W1" value="47.24430604077386" />
+      <entry key="S2" value="1.0000000126174884" />
+      <entry key="S5" value="1.0006924511892965" />
+      <entry key="S10" value="1.026314467300263" />
+      <entry key="S30" value="1.2974391930908336" />
+      <entry key="S60" value="1.5453798612809548" />
+      <entry key="M2" value="1.7384983827206089" />
+      <entry key="M5" value="1.8858084511986521" />
+      <entry key="M10" value="1.941173974990093" />
+      <entry key="M15" value="1.9603877380493597" />
+      <entry key="M30" value="1.9799937438827655" />
+      <entry key="H1" value="1.989946333839756" />
+      <entry key="H2" value="1.9949611653203336" />
+      <entry key="H4" value="2.0105065957971515" />
+      <entry key="D1" value="53.93887451688494" />
+      <entry key="W1" value="248.5666976785641" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="2.508733915168164E-177" />
+      <entry key="M10" value="5.0087263005201564E-89" />
+      <entry key="M15" value="1.3587877014604927E-59" />
+      <entry key="M30" value="3.6898952997870624E-30" />
+      <entry key="H1" value="2.1532288755388183E-15" />
+      <entry key="H2" value="1.2958608859997965E-7" />
+      <entry key="H4" value="0.0021061353461787205" />
+      <entry key="D1" value="8.773579369860707" />
+      <entry key="W1" value="38.505829814723135" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.9905086469602585E-12" />
-      <entry key="MS500" value="0.0045687018127029185" />
-      <entry key="S2" value="0.25998494709833897" />
-      <entry key="S5" value="0.5834172708682374" />
-      <entry key="S10" value="0.7638175638647211" />
-      <entry key="S30" value="0.9141059733476142" />
-      <entry key="S60" value="0.9561007605061483" />
-      <entry key="M2" value="0.9878571187524801" />
-      <entry key="M5" value="1.9026006387251921" />
-      <entry key="M10" value="6.84576375063393" />
-      <entry key="M15" value="12.984510258314577" />
-      <entry key="M30" value="30.40925632742432" />
-      <entry key="H1" value="65.8296030231408" />
-      <entry key="H2" value="125.40888146481436" />
-      <entry key="H4" value="190.80161087515998" />
-      <entry key="D1" value="288.9198704333759" />
-      <entry key="W1" value="351.30112989559" />
+      <entry key="MS100" value="0.6973718331752027" />
+      <entry key="MS500" value="0.9304496577030154" />
+      <entry key="S2" value="0.9821396075103607" />
+      <entry key="S5" value="0.9935014346106648" />
+      <entry key="S10" value="1.0225601942245144" />
+      <entry key="S30" value="1.2956480280346012" />
+      <entry key="S60" value="1.5442377423295537" />
+      <entry key="M2" value="1.7378313020319667" />
+      <entry key="M5" value="1.8855123183096398" />
+      <entry key="M10" value="1.9410204020177881" />
+      <entry key="M15" value="1.960284082071235" />
+      <entry key="M30" value="1.979941265884622" />
+      <entry key="H1" value="1.9899199298574628" />
+      <entry key="H2" value="1.9949480512354654" />
+      <entry key="H4" value="2.012605056038116" />
+      <entry key="D1" value="62.711780913039206" />
+      <entry key="W1" value="287.0720981629797" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -118,6 +124,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "DefaultHtmlFileTemplate": "HTML File",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.MCP Project settings loaded": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
@@ -130,8 +137,10 @@
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/aaron/OneDrive/Escritorio/UPC/3A/PES/play-1.5.3/LaComuna",
     "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "project.structure.last.edited": "Modules",
@@ -160,7 +169,7 @@
       <workItem from="1792433022690" duration="3859000" />
       <workItem from="1793307984426" duration="1937000" />
       <workItem from="1793957651515" duration="8470000" />
-      <workItem from="1796137632457" duration="826000" />
+      <workItem from="1796137632457" duration="8501000" />
     </task>
     <task id="LOCAL-00001" summary="bdd">
       <option name="closed" value="true" />
@@ -170,7 +179,15 @@
       <option name="project" value="LOCAL" />
       <updated>1793960181137</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="services">
+      <option name="closed" value="true" />
+      <created>1796138769235</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1796138769235</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -178,7 +195,8 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="bdd" />
-    <option name="LAST_COMMIT_MESSAGE" value="bdd" />
+    <MESSAGE value="services" />
+    <option name="LAST_COMMIT_MESSAGE" value="services" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

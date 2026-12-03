@@ -1,0 +1,55 @@
+#{extends 'main.html' /}
+#{set title:'Registre - La Comuna' /}
+
+<div style="max-width: 420px; margin: 40px auto; font-family: sans-serif;">
+    <h2>Registre de Nou Usuari</h2>
+
+    #{if flash.error}
+    <p style="color: red; background: #fee; padding: 10px; border-radius: 4px;">${flash.error}</p>
+    #{/if}
+    <p id="jsErrorRegistre" style="display:none; color: red; background: #fee; padding: 10px; border-radius: 4px;"></p>
+
+    #{form @Application.registre(), id:'formRegistre', onsubmit:'return validarRegistre()'}
+    <div style="margin-bottom: 12px;">
+        <label for="nombre">Nom d'usuari:</label><br>
+        <input type="text" id="nombre" name="nombre" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+    <div style="margin-bottom: 12px;">
+        <label for="mail">Correu electrònic:</label><br>
+        <input type="email" id="mail" name="mail" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+    <div style="margin-bottom: 15px;">
+        <label for="password">Contrasenya (mínim 4 caràcters):</label><br>
+        <input type="password" id="password" name="password" style="width: 100%; padding: 8px; box-sizing: border-box;">
+    </div>
+    <button type="submit" style="padding: 10px 16px; cursor: pointer;">Registrar-se</button>
+    <a href="@{Application.index()}" style="margin-left: 10px;">Cancel·lar</a>
+    #{/form}
+</div>
+
+<script>
+    function validarRegistre() {
+        var nombre = document.getElementById("nombre").value.trim();
+        var mail = document.getElementById("mail").value.trim();
+        var password = document.getElementById("password").value;
+        var boxError = document.getElementById("jsErrorRegistre");
+
+        if (nombre.length < 3) {
+            boxError.innerText = "Error JS: El nom ha de tenir almenys 3 caràcters.";
+            boxError.style.display = "block";
+            return false;
+        }
+        if (mail.indexOf("@") === -1 || mail.indexOf(".") === -1) {
+            boxError.innerText = "Error JS: Introdueix un correu electrònic vàlid.";
+            boxError.style.display = "block";
+            return false;
+        }
+        if (password.length < 4) {
+            boxError.innerText = "Error JS: La contrasenya ha de tenir almenys 4 caràcters.";
+            boxError.style.display = "block";
+            return false;
+        }
+        boxError.style.display = "none";
+        return true;
+    }
+</script>
