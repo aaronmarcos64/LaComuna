@@ -1,5 +1,6 @@
-tmp/
+﻿tmp/
 out/
 *.iws
 .idea/
 *.iml
+*.ipr
