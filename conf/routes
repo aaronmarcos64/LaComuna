@@ -31,5 +31,15 @@ GET     /favicon.ico                            404
 # Map static resources
 GET     /public/                                staticDir:public
 
+# API de Android (JSON; las rutas de la web no cambian)
+POST    /api/android/registro                  AndroidApi.registro
+POST    /api/android/login                     AndroidApi.login
+POST    /api/android/logout                    AndroidApi.logout
+GET     /api/android/sesion                    AndroidApi.sesion
+GET     /api/android/carta                     AndroidApi.carta
+POST    /api/android/pedido                    AndroidApi.pedido
+GET     /api/android/pedidos                   AndroidApi.pedidos
+POST    /api/android/estado                    AndroidApi.estado
+
 # Catch all
 *       /{controller}/{action}                  {controller}.{action}

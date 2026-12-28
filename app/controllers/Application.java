@@ -40,6 +40,11 @@ public class Application extends Controller {
         User u1 = new User(1, "Aaron", hashPassword("1234"), "aaron@mail.com").save();
         User u2 = new User(1, "Yerald", hashPassword("1234"), "yerald@mail.com").save();
 
+        // Cuenta de cocina para demostrar la aplicación en desarrollo.
+        if (Play.mode == Play.Mode.DEV) {
+            new User(2, "CocinaDemo", hashPassword("CocinaDemo123"), "cocina@ejemplo.test").save();
+        }
+
         Ingrediente i1 = new Ingrediente(15, "hamburguesa ternera").save();
         Ingrediente i2 = new Ingrediente(15, "pan briox").save();
         Ingrediente i3 = new Ingrediente(20, "formatge cheddar").save();
@@ -229,7 +234,7 @@ public class Application extends Controller {
     }
 
     // salvar contra modo hash
-    private static String hashPassword(String password) {
+    static String hashPassword(String password) {
         try {
             byte[] salt = new byte[16];
             new SecureRandom().nextBytes(salt);
@@ -256,7 +261,7 @@ public class Application extends Controller {
     }
 
     // Mcomprobar la contraseña
-    private static boolean verifyPassword(String password, String storedHash) {
+    static boolean verifyPassword(String password, String storedHash) {
         try {
             String[] partes = storedHash.split(":");
             if (partes.length != 3) return false;
