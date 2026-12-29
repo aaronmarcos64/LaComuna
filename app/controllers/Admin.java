@@ -1,7 +1,5 @@
 package controllers;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import models.*;
 import play.mvc.*;
 import services.*;
@@ -129,53 +127,25 @@ public class Admin extends Controller {
         index();
     }
 
-    // --- CONSULTES ---
-    // Service para consultar las comidas pedidas por un cliente (por nombre)
-    public static void platosDeCliente(String nombre) {
-        if (nombre == null || nombre.trim().isEmpty()) {
-            renderText("Has d'introduir el nom d'un client.");
-        }
-
-        // Buscamos el cliente ignorando mayúsculas/minúsculas
-        User cliente = User.find("lower(nombre) = ?1", nombre.trim().toLowerCase()).first();
-
-        if (cliente == null || cliente.tipo != User.CLIENTE) {
-            renderText("Cliente no encontrado: " + nombre);
-        }
-
-        // Buscamos las líneas de pedido de ese cliente
-        List<LineaPedido> lineas = LineaPedido.find("pedido.usuario = ?1", cliente).fetch();
-
-        if (lineas.isEmpty()) {
-            renderText("El cliente " + cliente.nombre + " no tiene pedidos.");
-        }
-
-        String resultado = "Comidas pedidas por " + cliente.nombre + ":\n";
-        for (LineaPedido lp : lineas) {
-            resultado += "- " + lp.comida.nombre + " (Cantidad: " + lp.cantidad + ")\n";
-        }
-
-        renderText(resultado);
+    // --- CONSULTES (es criden per AJAX i retornen JSON) ---
+    public static void productosPorVentas(int n) {
+        renderJSON(ConsultasService.platosMasVendidos(n));
     }
 
-    // --- CONSULTA / SERVEI JSON PER AJAX ---
-    public static void productosPorVentas(int n) {
-        List<Comida> comidas = Comida.findAll();
-        JsonArray arrayJson = new JsonArray();
-        for (Comida c : comidas) {
-            int cont = 0;
-            List<LineaPedido> lineapedidos = LineaPedido.find("byComida.id", c.id).fetch();
-            for (LineaPedido l : lineapedidos) {
-                cont += l.cantidad;
-            }
-            if (cont >= n) {
-                JsonObject item = new JsonObject();
-                item.addProperty("nombre", c.nombre);
-                item.addProperty("totalVentas", cont);
-                arrayJson.add(item);
-            }
+    public static void platosDeCliente(String nombre) {
+        User cliente = ConsultasService.buscarCliente(nombre);
+        if (cliente == null) {
+            notFound("Client no trobat");
         }
-        renderJSON(arrayJson);
+        renderJSON(ConsultasService.platosDeCliente(cliente));
+    }
+
+    public static void gastoPorCliente() {
+        renderJSON(ConsultasService.gastoPorCliente());
+    }
+
+    public static void ingredientesMasGastados() {
+        renderJSON(ConsultasService.ingredientesMasGastados());
     }
 
     // --- BASE DE DADES ---

@@ -104,25 +104,39 @@
 <p>No hi ha comandes registrades.</p>
 #{/else}
 
-<!-- CONSULTES -->
+<!-- CONSULTES: es demanen per AJAX i el resultat surt a cada llista (admin.js) -->
 <h2>Consultes</h2>
-<div class="caja">
-    <h3>Productes més venuts (AJAX)</h3>
-    <div class="fila">
-        <label for="minVentas">Vendes mínimes:</label>
-        <input type="number" id="minVentas" class="cantidad" value="1" min="1">
-        <button type="button" onclick="consultarVentasAjax()">Consultar</button>
+<div class="consultas">
+    <div class="caja">
+        <h3>Plats més venuts</h3>
+        <form class="fila" onsubmit="return consultarVentas()">
+            <label for="minVentas">Vendes mínimes:</label>
+            <input type="number" id="minVentas" class="cantidad" value="1" min="0" required>
+            <button type="submit">Consultar</button>
+        </form>
+        <ol id="resultadoVentas" data-url="@{Admin.productosPorVentas()}"></ol>
     </div>
-    <ul id="resultadoAjax" data-url="@{Admin.productosPorVentas()}"></ul>
-</div>
 
-<div class="caja">
-    <h3>Plats demanats per un client</h3>
-    <form class="fila" action="@{Admin.platosDeCliente()}" method="GET" target="_blank">
-        <label for="nombreCliente">Nom del client:</label>
-        <input type="text" id="nombreCliente" name="nombre" placeholder="Ex: Aaron" required>
-        <button type="submit">Consultar</button>
-    </form>
+    <div class="caja">
+        <h3>Plats demanats per un client</h3>
+        <form class="fila" onsubmit="return consultarCliente()">
+            <input type="text" id="nombreCliente" placeholder="Nom del client" aria-label="Nom del client" required>
+            <button type="submit">Consultar</button>
+        </form>
+        <ol id="resultadoCliente" data-url="@{Admin.platosDeCliente()}"></ol>
+    </div>
+
+    <div class="caja">
+        <h3>Despesa total per client</h3>
+        <button type="button" onclick="consultarGastos()">Consultar</button>
+        <ol id="resultadoGastos" data-url="@{Admin.gastoPorCliente()}"></ol>
+    </div>
+
+    <div class="caja">
+        <h3>Ingredients més gastats</h3>
+        <button type="button" onclick="consultarIngredientes()">Consultar</button>
+        <ol id="resultadoIngredientes" data-url="@{Admin.ingredientesMasGastados()}"></ol>
+    </div>
 </div>
 
 <!-- BASE DE DADES -->

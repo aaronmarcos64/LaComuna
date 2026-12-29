@@ -18,22 +18,49 @@ function validarAltaPlato() {
     return true;
 }
 
-// Consulta AJAX amb jQuery. La URL surt de l'atribut data-url de la llista.
-function consultarVentasAjax() {
-    var n = document.getElementById("minVentas").value;
-    var lista = document.getElementById("resultadoAjax");
-    lista.innerHTML = "<li>Carregant dades...</li>";
+// Consultes AJAX amb jQuery. La URL surt de l'atribut data-url de cada llista i
+// "texto" és la funció que converteix cada fila del JSON en el text que es mostra.
+function consultar(idLista, parametros, texto) {
+    var lista = $("#" + idLista);
+    lista.html("<li>Carregant dades...</li>");
 
-    $.getJSON(lista.getAttribute("data-url"), { n: n }, function(data) {
-        lista.innerHTML = "";
-        if (data.length === 0) {
-            lista.innerHTML = "<li>Cap producte amb aquestes vendes mínimes.</li>";
+    $.getJSON(lista.attr("data-url"), parametros, function(datos) {
+        lista.empty();
+        if (datos.length === 0) {
+            lista.html("<li>No hi ha resultats.</li>");
             return;
         }
-        for (var i = 0; i < data.length; i++) {
-            var li = document.createElement("li");
-            li.innerText = data[i].nombre + " — Total venuts: " + data[i].totalVentas + " unitats";
-            lista.appendChild(li);
+        for (var i = 0; i < datos.length; i++) {
+            lista.append($("<li></li>").text(texto(datos[i])));
         }
+    }).error(function(respuesta) {
+        lista.html(respuesta.status === 404
+            ? "<li>No existeix cap client amb aquest nom.</li>"
+            : "<li>No s'ha pogut fer la consulta. Torna a iniciar sessió.</li>");
+    });
+    return false;   // evita que el formulari recarregui la pàgina
+}
+
+function consultarVentas() {
+    return consultar("resultadoVentas", { n: $("#minVentas").val() }, function(f) {
+        return f.nombre + " — " + f.totalVentas + " venuts";
+    });
+}
+
+function consultarCliente() {
+    return consultar("resultadoCliente", { nombre: $("#nombreCliente").val() }, function(f) {
+        return f.nombre + " — " + f.cantidad + " unitats";
+    });
+}
+
+function consultarGastos() {
+    return consultar("resultadoGastos", {}, function(f) {
+        return f.nombre + " — " + (f.centimos / 100).toFixed(2) + " € (comandes: " + f.pedidos + ")";
+    });
+}
+
+function consultarIngredientes() {
+    return consultar("resultadoIngredientes", {}, function(f) {
+        return f.nombre + " — " + f.gastado + " gastats (en queden " + f.stock + ")";
     });
 }

@@ -155,6 +155,43 @@ public class AndroidApi extends Controller {
         renderJSON(respuestaOk());
     }
 
+    // --- CONSULTAS DE ADMINISTRACIÓN (solo cocina). Respuesta: {"ok":true,"datos":[...]} ---
+
+    public static void consultaVentas(int n) {
+        exigirCocina();
+        responderDatos(ConsultasService.platosMasVendidos(n));
+    }
+
+    public static void consultaCliente(String nombre) {
+        exigirCocina();
+        User cliente = ConsultasService.buscarCliente(nombre);
+        if (cliente == null) { falloJson(404, "El cliente no existe."); return; }
+        responderDatos(ConsultasService.platosDeCliente(cliente));
+    }
+
+    public static void consultaGastos() {
+        exigirCocina();
+        responderDatos(ConsultasService.gastoPorCliente());
+    }
+
+    public static void consultaIngredientes() {
+        exigirCocina();
+        responderDatos(ConsultasService.ingredientesMasGastados());
+    }
+
+    /** Corta la petición si no hay sesión o no es de cocina (renderJSON detiene la ejecución). */
+    private static void exigirCocina() {
+        User u = conectado();
+        if (u == null) falloJson(401, "Inicia sesión.");
+        else if (u.tipo != COCINERO) falloJson(403, "Solo cocina puede ver las consultas.");
+    }
+
+    private static void responderDatos(JsonArray datos) {
+        JsonObject salida = respuestaOk();
+        salida.add("datos", datos);
+        renderJSON(salida);
+    }
+
     /** Valida la sesión y recupera el usuario sin confiar en un ID enviado por Android. */
     private static User conectado() {
         if (!session.contains("userId")) return null;

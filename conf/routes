@@ -28,6 +28,8 @@ POST    /pedido/borrarUltimo                    Admin.deleteUltimoPedido
 POST    /initbd                                 Admin.initbd
 GET     /api/ventas                             Admin.productosPorVentas
 GET     /cliente/platos                         Admin.platosDeCliente
+GET     /api/gastos                             Admin.gastoPorCliente
+GET     /api/ingredientes                       Admin.ingredientesMasGastados
 
 # Ignore favicon requests
 GET     /favicon.ico                            404
@@ -44,3 +46,7 @@ GET     /api/android/carta                     AndroidApi.carta
 POST    /api/android/pedido                    AndroidApi.pedido
 GET     /api/android/pedidos                   AndroidApi.pedidos
 POST    /api/android/estado                    AndroidApi.estado
+GET     /api/android/consultas/ventas          AndroidApi.consultaVentas
+GET     /api/android/consultas/cliente         AndroidApi.consultaCliente
+GET     /api/android/consultas/gastos          AndroidApi.consultaGastos
+GET     /api/android/consultas/ingredientes    AndroidApi.consultaIngredientes
