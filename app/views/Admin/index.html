@@ -27,6 +27,14 @@
             <button type="submit" class="peligro pequeno">Eliminar plat</button>
             #{/form}
         </div>
+        <details class="editar">
+            <summary>Modificar</summary>
+            #{form @Admin.modificarComida(comida.id)}
+            <input type="text" name="nombre" value="${comida.nombre}" required aria-label="Nom del plat">
+            <input type="number" name="precio" value="${comida.precio}" min="0.01" max="10000" step="0.01" required aria-label="Preu">
+            <button type="submit" class="pequeno">Guardar</button>
+            #{/form}
+        </details>
     </li>
     #{/list}
 </ul>
@@ -49,6 +57,20 @@
     #{/form}
 </div>
 
+<!-- ESTOC -->
+<h2>Estoc d'ingredients</h2>
+<div class="caja">
+    #{list items:ingredientes, as:'ing'}
+    <div class="linea-stock">
+        <span>${ing.nombre}</span>
+        #{form @Admin.modificarStock(ing.id), class:'fila'}
+        <input type="number" class="cantidad" name="stock" value="${ing.stock}" min="0" max="100000" required aria-label="Estoc de ${ing.nombre}">
+        <button type="submit" class="secundario pequeno">Guardar</button>
+        #{/form}
+    </div>
+    #{/list}
+</div>
+
 <!-- COMANDES -->
 <h2>Totes les comandes</h2>
 #{if pedidos}
@@ -59,6 +81,12 @@
         <span class="fila">
             <span class="estado estado-${pedido.estado}">${pedido.nombreEstado()}</span>
             <span class="precio">${pedido.total().format('0.00')} €</span>
+            #{if pedido.estado < 3}
+            #{form @Admin.cambiarEstado(pedido.id)}
+            <input type="hidden" name="estado" value="${pedido.estado + 1}">
+            <button type="submit" class="pequeno">${pedido.estado == 1 ? 'Començar a preparar' : 'Marcar com a llest'}</button>
+            #{/form}
+            #{/if}
             #{form @Admin.bajaPedido(pedido.id), onsubmit:"return confirm('Segur que vols eliminar aquesta comanda?')"}
             <button type="submit" class="peligro pequeno">Eliminar</button>
             #{/form}

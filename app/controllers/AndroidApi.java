@@ -4,8 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import models.*;
 import play.mvc.Controller;
-import play.db.jpa.JPA;
-import javax.persistence.LockModeType;
 import services.*;
 import java.util.*;
 
@@ -148,14 +146,12 @@ public class AndroidApi extends Controller {
         if (u == null) { falloJson(401, "Inicia sesión."); return; }
         if (u.tipo != COCINERO) { falloJson(403, "Solo cocina puede actualizar pedidos."); return; }
         if (id == null) { falloJson(400, "Falta el identificador."); return; }
-        Pedido p = JPA.em().find(Pedido.class, id, LockModeType.PESSIMISTIC_WRITE);
-        if (p != null) JPA.em().refresh(p, LockModeType.PESSIMISTIC_WRITE);
-        if (p == null) { falloJson(404, "El pedido no existe."); return; }
-        if (estado < 2 || estado > 3 || estado != p.estado + 1) {
-            falloJson(409, "El estado ha cambiado. Actualiza la lista."); return;
+        try {
+            PedidoService.cambiarEstado(id, estado);
+        } catch (PedidoException e) {
+            falloJson(e.codigo, e.getMessage());
+            return;
         }
-        p.estado = estado;
-        p.save();
         renderJSON(respuestaOk());
     }
 

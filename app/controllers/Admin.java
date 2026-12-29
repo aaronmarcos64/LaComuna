@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import models.*;
 import play.mvc.*;
-import services.PedidoService;
+import services.*;
 import java.util.*;
 
 /** Pantalla d'administració. Només hi entren usuaris de tipus ADMIN (cuina). */
@@ -49,6 +49,25 @@ public class Admin extends Controller {
         index();
     }
 
+    // Canviar el preu no afecta les comandes antigues: cada línia guarda el seu precio_unitario.
+    public static void modificarComida(Long id, String nombre, Double precio) {
+        if (id == null || nombre == null || nombre.trim().isEmpty()
+                || precio == null || precio <= 0 || precio > 10000) {
+            flash.error("Nom o preu del plat no vàlids.");
+            index();
+        }
+        Comida c = Comida.findById(id);
+        if (c == null) {
+            flash.error("Aquest plat no existeix.");
+            index();
+        }
+        c.nombre = nombre.trim();
+        c.precio = precio;
+        c.save();
+        flash.success("Plat '" + c.nombre + "' modificat correctament.");
+        index();
+    }
+
     public static void bajaComida(Long id) {
         Comida c = Comida.findById(id);
         if (c != null) {
@@ -64,7 +83,34 @@ public class Admin extends Controller {
         index();
     }
 
-    // --- BAIXA DE COMANDES (PEDIDOS) ---
+    // --- ESTOC DELS INGREDIENTS ---
+    public static void modificarStock(Long id, Integer stock) {
+        if (stock == null || stock < 0 || stock > 100000) {
+            flash.error("L'estoc ha de ser un número entre 0 i 100000.");
+            index();
+        }
+        Ingrediente i = PedidoService.bloquear(Ingrediente.class, id);
+        if (i == null) {
+            flash.error("Aquest ingredient no existeix.");
+            index();
+        }
+        i.stock = stock;
+        i.save();
+        flash.success("Estoc de " + i.nombre + " actualitzat: " + i.stock + ".");
+        index();
+    }
+
+    // --- ESTAT I BAIXA DE COMANDES (PEDIDOS) ---
+    public static void cambiarEstado(Long id, int estado) {
+        try {
+            PedidoService.cambiarEstado(id, estado);
+            flash.success("Estat de la comanda #" + id + " actualitzat.");
+        } catch (PedidoException e) {
+            flash.error("No s'ha pogut canviar l'estat: la comanda ja no existeix o ha canviat.");
+        }
+        index();
+    }
+
     public static void bajaPedido(Long id) {
         Pedido p = PedidoService.bloquear(Pedido.class, id);
         if (p != null) {

@@ -97,6 +97,17 @@ public class PedidoService {
         Pedido.delete("id = ?1", pedido.id);
     }
 
+    /** Avança l'estat d'una comanda: 1 → 2 → 3. No es pot saltar cap pas ni tornar enrere. */
+    public static void cambiarEstado(Long id, int nuevo) throws PedidoException {
+        Pedido p = bloquear(Pedido.class, id);
+        if (p == null) throw new PedidoException(404, "El pedido no existe.", null);
+        if (nuevo > Pedido.LISTO || nuevo != p.estado + 1) {
+            throw new PedidoException(409, "El estado ha cambiado. Actualiza la lista.", null);
+        }
+        p.estado = nuevo;
+        p.save();
+    }
+
     /** Llegeix una fila i la bloqueja fins al final de la petició. Null si no existeix. */
     public static <T> T bloquear(Class<T> clase, Long id) {
         if (id == null) return null;

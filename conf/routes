@@ -19,7 +19,10 @@ POST    /pedido/cancelar/{id}                   Client.cancelarPedido
 # Administración (solo tipo 2)
 GET     /admin                                  Admin.index
 POST    /comida/alta                            Admin.altaComida
+POST    /comida/modificar/{id}                  Admin.modificarComida
 POST    /comida/baja/{id}                       Admin.bajaComida
+POST    /ingrediente/stock/{id}                 Admin.modificarStock
+POST    /pedido/estado/{id}                     Admin.cambiarEstado
 POST    /pedido/baja/{id}                       Admin.bajaPedido
 POST    /pedido/borrarUltimo                    Admin.deleteUltimoPedido
 POST    /initbd                                 Admin.initbd
