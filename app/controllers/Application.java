@@ -1,7 +1,5 @@
 package controllers;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import play.*;
 import play.mvc.*;
 import java.util.*;
@@ -14,18 +12,38 @@ import javax.crypto.spec.PBEKeySpec;
 
 public class Application extends Controller {
 
+    // Pàgina pública: carta, iniciar sessió i registrar-se.
+    // Qui ja té la sessió iniciada va directe a la seva pantalla.
     public static void index() {
-        User usuarioConectado = null;
-        if (session.contains("userId")) {
-            Long id = Long.parseLong(session.get("userId"));
-            usuarioConectado = User.findById(id);
+        User u = conectado();
+        if (u != null) {
+            flash.keep();
+            irAInicio(u);
         }
+        List<Comida> comidas = Comida.find("order by nombre").fetch();
+        render(comidas);
+    }
 
-        List<Comida> comidas = Comida.findAll();
-        List<Ingrediente> ingredientes = Ingrediente.findAll();
-        List<Pedido> pedidos = Pedido.find("order by fecha desc").fetch();
+    // --- SESSIÓ I ROLS (ho fan servir també Client i Admin) ---
 
-        render(usuarioConectado, comidas, ingredientes, pedidos);
+    // Retorna l'usuari de la sessió, o null si no n'hi ha o ja no existeix.
+    static User conectado() {
+        if (!session.contains("userId")) return null;
+        User u = User.findById(Long.parseLong(session.get("userId")));
+        if (u == null || (u.tipo != User.CLIENTE && u.tipo != User.ADMIN)) {
+            session.clear();
+            return null;
+        }
+        return u;
+    }
+
+    // Envia cada usuari a la pantalla que li toca segons el seu tipus.
+    static void irAInicio(User u) {
+        if (u.tipo == User.ADMIN) {
+            Admin.index();
+        } else {
+            Client.index();
+        }
     }
 
     @Util
@@ -37,12 +55,12 @@ public class Application extends Controller {
         Ingrediente.deleteAll();
         User.deleteAll();
 
-        User u1 = new User(1, "Aaron", hashPassword("1234"), "aaron@mail.com").save();
-        User u2 = new User(1, "Yerald", hashPassword("1234"), "yerald@mail.com").save();
+        User u1 = new User(User.CLIENTE, "Aaron", hashPassword("1234"), "aaron@mail.com").save();
+        User u2 = new User(User.CLIENTE, "Yerald", hashPassword("1234"), "yerald@mail.com").save();
 
         // Cuenta de cocina para demostrar la aplicación en desarrollo.
         if (Play.mode == Play.Mode.DEV) {
-            new User(2, "CocinaDemo", hashPassword("CocinaDemo123"), "cocina@ejemplo.test").save();
+            new User(User.ADMIN, "CocinaDemo", hashPassword("CocinaDemo123"), "cocina@ejemplo.test").save();
         }
 
         Ingrediente i1 = new Ingrediente(15, "hamburguesa ternera").save();
@@ -67,14 +85,7 @@ public class Application extends Controller {
         new LineaPedido(8.5, 1, p1, c2).save();
 
         Pedido p2 = new Pedido(6.5 * 2, new Date(), 1, u2).save();
-        new LineaPedido(6.5 * 2, 2, p2, c1).save();
-    }
-
-    public static void initbd() {
-        cargarDatosPrueba();
-        session.clear();
-        flash.success("Base de dades reiniciada correctament.");
-        index();
+        new LineaPedido(6.5, 2, p2, c1).save();
     }
 
     // --- LOGIN Y LOGOUT ---
@@ -85,9 +96,10 @@ public class Application extends Controller {
     public static void login(String n, String pw) {
         User u = User.find("byNombre", n).first();
         if (u != null && verifyPassword(pw, u.password)) {
+            session.clear();
             session.put("userId", u.id);
             flash.success("Benvingut " + u.nombre + "! Inici de sessió correcte.");
-            index();
+            irAInicio(u);
         } else {
             flash.error("Credencials incorrectes.");
             loginForm();
@@ -115,122 +127,11 @@ public class Application extends Controller {
             flash.error("Aquest nom d'usuari ja existeix.");
             registreForm();
         }
-        User nuevo = new User(1, nombre, hashPassword(password), mail).save();
+        User nuevo = new User(User.CLIENTE, nombre, hashPassword(password), mail).save();
+        session.clear();
         session.put("userId", nuevo.id);
         flash.success("Usuari registrat correctament. Benvingut, " + nuevo.nombre + "!");
-        index();
-    }
-
-    // --- ALTA I BAIXA DE COMIDES (CARTA) ---
-    public static void altaComida(String nombre, Double precio, Long ingredienteId, int cantidadIngrediente) {
-        if (nombre == null || nombre.trim().isEmpty() || precio == null || precio <= 0) {
-            flash.error("Nom o preu del plat no vàlids.");
-            index();
-        }
-        Comida nueva = new Comida(nombre, precio).save();
-        if (ingredienteId != null && cantidadIngrediente > 0) {
-            Ingrediente ing = Ingrediente.findById(ingredienteId);
-            if (ing != null) {
-                new LineaComida(cantidadIngrediente, nueva, ing).save();
-            }
-        }
-        flash.success("Plat '" + nombre + "' afegit a la carta.");
-        index();
-    }
-
-    public static void bajaComida(Long id) {
-        Comida c = Comida.findById(id);
-        if (c != null) {
-            LineaPedido.delete("comida.id = ?1", c.id);
-            LineaComida.delete("comida.id = ?1", c.id);
-            c.delete();
-            flash.success("Plat eliminat correctament.");
-        }
-        index();
-    }
-
-    // --- ALTA I BAIXA DE COMANDES (PEDIDOS) ---
-    public static void crearPedido(Long comidaId, int cantidad) {
-        if (!session.contains("userId")) {
-            flash.error("Has d'iniciar sessió per fer una comanda.");
-            loginForm();
-        }
-
-        User usuario = User.findById(Long.parseLong(session.get("userId")));
-        Comida comida = Comida.findById(comidaId);
-
-        if (comida == null || cantidad <= 0) {
-            flash.error("Producte o quantitat no vàlids.");
-            index();
-        }
-
-        for (LineaComida lc : comida.lineascomida) {
-            int necesario = lc.cantidad * cantidad;
-            if (lc.ingrediente.stock < necesario) {
-                flash.error("No hi ha prou estoc de " + lc.ingrediente.nombre + " (disponible: " + lc.ingrediente.stock + ").");
-                index();
-            }
-        }
-
-        for (LineaComida lc : comida.lineascomida) {
-            lc.ingrediente.stock -= (lc.cantidad * cantidad);
-            lc.ingrediente.save();
-        }
-
-        double total = comida.precio * cantidad;
-        Pedido pedido = new Pedido(total, new Date(), 1, usuario).save();
-        new LineaPedido(comida.precio, cantidad, pedido, comida).save();
-
-        flash.success("Comanda realitzada: " + cantidad + "x " + comida.nombre + " (" + total + " €).");
-        index();
-    }
-
-    public static void bajaPedido(Long id) {
-        Pedido p = Pedido.findById(id);
-        if (p != null) {
-            LineaPedido.delete("pedido.id = ?1", p.id);
-            p.delete();
-            flash.success("Comanda #" + id + " eliminada.");
-        }
-        index();
-    }
-
-    public static void deleteUltimoPedido() {
-        Pedido p = Pedido.find("order by id desc").first();
-        if (p != null) {
-            LineaPedido.delete("pedido.id = ?1", p.id);
-            p.delete();
-            flash.success("Última comanda eliminada.");
-        }
-        index();
-    }
-
-    // Service para consultar las comidas pedidas por un cliente (por nombre)
-    public static void platosDeCliente(String nombre) {
-        if (nombre == null || nombre.trim().isEmpty()) {
-            renderText("Has d'introduir el nom d'un client.");
-        }
-
-        // Buscamos el cliente ignorando mayúsculas/minúsculas
-        User cliente = User.find("lower(nombre) = ?1", nombre.trim().toLowerCase()).first();
-
-        if (cliente == null || cliente.tipo != 1) {
-            renderText("Cliente no encontrado: " + nombre);
-        }
-
-        // Buscamos las líneas de pedido de ese cliente
-        List<LineaPedido> lineas = LineaPedido.find("pedido.usuario = ?1", cliente).fetch();
-
-        if (lineas.isEmpty()) {
-            renderText("El cliente " + cliente.nombre + " no tiene pedidos.");
-        }
-
-        String resultado = "Comidas pedidas por " + cliente.nombre + ":\n";
-        for (LineaPedido lp : lineas) {
-            resultado += "- " + lp.comida.nombre + " (Cantidad: " + lp.cantidad + ")\n";
-        }
-
-        renderText(resultado);
+        irAInicio(nuevo);
     }
 
     // salvar contra modo hash
@@ -282,25 +183,5 @@ public class Application extends Controller {
         } catch (Exception e) {
             return false;
         }
-    }
-
-    // --- CONSULTA / SERVEI JSON PER AJAX ---
-    public static void productosPorVentas(int n) {
-        List<Comida> comidas = Comida.findAll();
-        JsonArray arrayJson = new JsonArray();
-        for (Comida c : comidas) {
-            int cont = 0;
-            List<LineaPedido> lineapedidos = LineaPedido.find("byComida.id", c.id).fetch();
-            for (LineaPedido l : lineapedidos) {
-                cont += l.cantidad;
-            }
-            if (cont >= n) {
-                JsonObject item = new JsonObject();
-                item.addProperty("nombre", c.nombre);
-                item.addProperty("totalVentas", cont);
-                arrayJson.add(item);
-            }
-        }
-        renderJSON(arrayJson);
     }
 }

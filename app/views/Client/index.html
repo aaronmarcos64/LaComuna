@@ -1,0 +1,94 @@
+#{extends 'main.html' /}
+#{set title:'La Comuna - Client' /}
+
+<div style="max-width: 900px; margin: 20px auto; font-family: sans-serif; line-height: 1.5;">
+    <header style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 10px;">
+        <h1>🍔 La Comuna</h1>
+        <div>
+            <span>Hola, <strong>${usuarioConectado.nombre}</strong></span> |
+            <a href="@{Application.logout()}">Tancar sessió</a>
+        </div>
+    </header>
+
+    #{if flash.success}
+    <p style="color: #155724; background: #d4edda; padding: 10px; border-radius: 4px; margin-top: 15px;">${flash.success}</p>
+    #{/if}
+    #{if flash.error}
+    <p style="color: #721c24; background: #f8d7da; padding: 10px; border-radius: 4px; margin-top: 15px;">${flash.error}</p>
+    #{/if}
+
+    <h2>Carta disponible</h2>
+    <div style="background: #f4f4f4; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+        <strong>Filtrar carta (JavaScript):</strong>
+        <input type="text" id="filtroNombre" onkeyup="filtrarCarta()" placeholder="Cercar per nom..." style="padding: 5px; margin-left: 8px;">
+        <input type="number" id="filtroPrecioMax" oninput="filtrarCarta()" placeholder="Preu màxim (€)" step="0.5" style="padding: 5px; width: 130px; margin-left: 8px;">
+        <button type="button" onclick="resetFiltros()" style="padding: 5px 10px; cursor: pointer;">Netejar filtres</button>
+    </div>
+
+    <ul id="listaComidas">
+        #{list items:comidas, as:'comida'}
+        <li class="item-comida" data-nombre="${comida.nombre.toLowerCase()}" data-precio="${comida.precio}" style="margin-bottom: 14px; border-bottom: 1px solid #eee; padding-bottom: 8px;">
+            <strong>${comida.nombre}</strong> — <span>${comida.precio} €</span>
+            <br>
+            <small style="color: #555;">
+                Ingredients:
+                #{list items:comida.lineascomida, as:'lc'}
+                ${lc.cantidad}x ${lc.ingrediente.nombre}${lc_isLast ? '' : ', '}
+                #{/list}
+            </small>
+
+            #{form @Client.crearPedido(), style:'margin-top: 6px;'}
+            <input type="hidden" name="comidaId" value="${comida.id}">
+            <input type="number" name="cantidad" value="1" min="1" max="10" style="width: 55px; padding: 4px;">
+            <button type="submit" style="padding: 4px 10px; cursor: pointer;">Demanar</button>
+            #{/form}
+        </li>
+        #{/list}
+    </ul>
+
+    <hr>
+
+    <h2>Les meves comandes</h2>
+    #{if pedidos}
+    <ul>
+        #{list items:pedidos, as:'pedido'}
+        <li style="margin-bottom: 10px;">
+            <strong>Comanda #${pedido.id}</strong> — Total: ${pedido.precio_total} €
+            <ul>
+                #{list items:pedido.lineaspedido, as:'lp'}
+                <li>${lp.cantidad}x ${lp.comida.nombre} (${lp.precio_unitario} €)</li>
+                #{/list}
+            </ul>
+        </li>
+        #{/list}
+    </ul>
+    #{/if}
+    #{else}
+    <p>Encara no has fet cap comanda.</p>
+    #{/else}
+</div>
+
+<script>
+    // 1. Filtro dinámico en JavaScript (Nombre + Precio máximo)
+    function filtrarCarta() {
+        var texto = document.getElementById("filtroNombre").value.toLowerCase();
+        var precioMax = parseFloat(document.getElementById("filtroPrecioMax").value);
+        var items = document.getElementsByClassName("item-comida");
+
+        for (var i = 0; i < items.length; i++) {
+            var nombre = items[i].getAttribute("data-nombre");
+            var precio = parseFloat(items[i].getAttribute("data-precio"));
+
+            var cumpleNombre = nombre.indexOf(texto) !== -1;
+            var cumplePrecio = isNaN(precioMax) || precio <= precioMax;
+
+            items[i].style.display = (cumpleNombre && cumplePrecio) ? "" : "none";
+        }
+    }
+
+    function resetFiltros() {
+        document.getElementById("filtroNombre").value = "";
+        document.getElementById("filtroPrecioMax").value = "";
+        filtrarCarta();
+    }
+</script>

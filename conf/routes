@@ -3,7 +3,6 @@
 
 # Home page
 GET     /                                       Application.index
-GET     /initbd                                 Application.initbd
 
 # Autenticación y Registro
 GET     /login                                  Application.loginForm
@@ -12,18 +11,19 @@ GET     /logout                                 Application.logout
 GET     /registre                               Application.registreForm
 POST    /registre                               Application.registre
 
-# Alta y Baja de Comidas (Carta)
-POST    /comida/alta                            Application.altaComida
-GET     /comida/baja/{id}                       Application.bajaComida
+# Cliente (solo tipo 1)
+GET     /client                                 Client.index
+POST    /pedido/crear                           Client.crearPedido
 
-# Alta y Baja de Pedidos
-POST    /pedido/crear                           Application.crearPedido
-GET     /pedido/baja/{id}                       Application.bajaPedido
-GET     /pedido/borrarUltimo                    Application.deleteUltimoPedido
-
-# Consultas AJAX / JSON
-GET     /api/ventas                             Application.productosPorVentas
-GET     /cliente/platos                    Application.platosDeCliente
+# Administración (solo tipo 2)
+GET     /admin                                  Admin.index
+POST    /comida/alta                            Admin.altaComida
+POST    /comida/baja/{id}                       Admin.bajaComida
+POST    /pedido/baja/{id}                       Admin.bajaPedido
+POST    /pedido/borrarUltimo                    Admin.deleteUltimoPedido
+POST    /initbd                                 Admin.initbd
+GET     /api/ventas                             Admin.productosPorVentas
+GET     /cliente/platos                         Admin.platosDeCliente
 
 # Ignore favicon requests
 GET     /favicon.ico                            404
@@ -40,6 +40,3 @@ GET     /api/android/carta                     AndroidApi.carta
 POST    /api/android/pedido                    AndroidApi.pedido
 GET     /api/android/pedidos                   AndroidApi.pedidos
 POST    /api/android/estado                    AndroidApi.estado
-
-# Catch all
-*       /{controller}/{action}                  {controller}.{action}

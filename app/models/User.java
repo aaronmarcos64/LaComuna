@@ -7,6 +7,10 @@ import java.util.List;
 
 @Entity
 public class User extends Model {
+    // Valors possibles de "tipo"
+    public static final int CLIENTE = 1;
+    public static final int ADMIN = 2;   // administrador / cuina
+
     public int tipo;
     public String nombre;
     public String password;
