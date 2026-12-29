@@ -14,6 +14,7 @@ POST    /registre                               Application.registre
 # Cliente (solo tipo 1)
 GET     /client                                 Client.index
 POST    /pedido/crear                           Client.crearPedido
+POST    /pedido/cancelar/{id}                   Client.cancelarPedido
 
 # Administración (solo tipo 2)
 GET     /admin                                  Admin.index

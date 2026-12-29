@@ -2,6 +2,7 @@ package controllers;
 
 import models.*;
 import play.mvc.*;
+import services.*;
 import java.util.*;
 
 /** Pantalla del client. Només hi entren usuaris de tipus CLIENTE. */
@@ -30,33 +31,41 @@ public class Client extends Controller {
         render(comidas, pedidos);
     }
 
-    public static void crearPedido(Long comidaId, int cantidad) {
-        User usuario = Application.conectado();
-        Comida comida = Comida.findById(comidaId);
-
-        if (comida == null || cantidad <= 0) {
-            flash.error("Producte o quantitat no vàlids.");
+    // El carret arriba com "id:quantitat,id:quantitat" i es converteix en UNA sola comanda.
+    public static void crearPedido(String carrito) {
+        Map<Long, Integer> compra = PedidoService.leerCarrito(carrito);
+        if (compra == null) {
+            flash.error("El carret és buit o té quantitats no vàlides.");
             index();
         }
-
-        for (LineaComida lc : comida.lineascomida) {
-            int necesario = lc.cantidad * cantidad;
-            if (lc.ingrediente.stock < necesario) {
-                flash.error("No hi ha prou estoc de " + lc.ingrediente.nombre + " (disponible: " + lc.ingrediente.stock + ").");
-                index();
+        try {
+            Pedido pedido = PedidoService.crear(Application.conectado(), compra);
+            flash.success("Comanda #" + pedido.id + " realitzada: " + String.format(Locale.US, "%.2f", pedido.total()) + " €.");
+            flash.put("vaciarCarrito", "true");
+        } catch (PedidoException e) {
+            if (e.ingrediente != null) {
+                flash.error("No hi ha prou estoc de " + e.ingrediente + ". Treu algun plat del carret.");
+            } else {
+                flash.error("Un dels plats ja no està disponible.");
             }
         }
+        index();
+    }
 
-        for (LineaComida lc : comida.lineascomida) {
-            lc.ingrediente.stock -= (lc.cantidad * cantidad);
-            lc.ingrediente.save();
+    // El client només pot cancel·lar les seves comandes, i només mentre estan pendents.
+    public static void cancelarPedido(Long id) {
+        User u = Application.conectado();
+        Pedido p = PedidoService.bloquear(Pedido.class, id);
+        if (p == null || p.usuario == null || !p.usuario.id.equals(u.id)) {
+            flash.error("Aquesta comanda no existeix.");
+            index();
         }
-
-        double total = comida.precio * cantidad;
-        Pedido pedido = new Pedido(total, new Date(), 1, usuario).save();
-        new LineaPedido(comida.precio, cantidad, pedido, comida).save();
-
-        flash.success("Comanda realitzada: " + cantidad + "x " + comida.nombre + " (" + total + " €).");
+        if (p.estado != Pedido.PENDIENTE) {
+            flash.error("La comanda #" + id + " ja està en marxa i no es pot cancel·lar.");
+            index();
+        }
+        PedidoService.eliminar(p);
+        flash.success("Comanda #" + id + " cancel·lada.");
         index();
     }
 }

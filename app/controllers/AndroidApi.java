@@ -6,13 +6,13 @@ import models.*;
 import play.mvc.Controller;
 import play.db.jpa.JPA;
 import javax.persistence.LockModeType;
+import services.*;
 import java.util.*;
 
 /** Servicios JSON para Android. Comparten la BD y la sesión de Play con la web. */
 public class AndroidApi extends Controller {
     private static final int CLIENTE = 1;
     private static final int COCINERO = 2;
-    private static final int MAX_CANTIDAD = 10;
 
     /** Registra un cliente. No se permite escoger el rol desde el móvil. */
     public static void registro(String nombre, String mail, String password) {
@@ -86,7 +86,7 @@ public class AndroidApi extends Controller {
                 cantidades.put(id, cantidades.containsKey(id) ? cantidades.get(id) + lc.cantidad : lc.cantidad);
                 nombres.add(lc.ingrediente.nombre);
             }
-            int disponible = MAX_CANTIDAD;
+            int disponible = PedidoService.MAX_CANTIDAD;
             for (Map.Entry<Long, Integer> e : cantidades.entrySet()) {
                 Ingrediente i = Ingrediente.findById(e.getKey());
                 disponible = Math.min(disponible, i == null ? 0 : i.stock / e.getValue());
@@ -108,58 +108,19 @@ public class AndroidApi extends Controller {
         User u = conectado();
         if (u == null) { falloJson(401, "Inicia sesión."); return; }
         if (u.tipo != CLIENTE) { falloJson(403, "Solo los clientes hacen pedidos."); return; }
-        Map<Long, Integer> compra = leerCarrito(carrito);
+        Map<Long, Integer> compra = PedidoService.leerCarrito(carrito);
         if (compra == null) { falloJson(400, "El carrito está vacío o contiene cantidades inválidas."); return; }
 
-        Map<Long, Comida> platos = new LinkedHashMap<Long, Comida>();
-        Map<Long, Long> precios = new LinkedHashMap<Long, Long>();
-        // Un ingrediente puede aparecer en varios platos: sumamos todas sus unidades necesarias.
-        Map<Long, Integer> necesarios = new TreeMap<Long, Integer>();
-        long total = 0;
-        for (Map.Entry<Long, Integer> e : compra.entrySet()) {
-            Comida c = Comida.findById(e.getKey());
-            if (c == null || c.precio == null || c.precio <= 0 || !Double.isFinite(c.precio)
-                    || c.precio > 10000) {
-                falloJson(400, "Un plato ya no está disponible."); return;
-            }
-            platos.put(c.id, c);
-            long centimos = Math.round(c.precio * 100);
-            precios.put(c.id, centimos);
-            total += centimos * e.getValue();
-            List<LineaComida> lineas = LineaComida.find("comida.id = ?1", c.id).fetch();
-            for (LineaComida lc : lineas) {
-                if (lc.ingrediente == null || lc.cantidad <= 0 || lc.cantidad > 10000) {
-                    falloJson(400, "Hay un ingrediente inválido en la carta."); return;
-                }
-                Long id = lc.ingrediente.id;
-                int unidades = lc.cantidad * e.getValue();
-                necesarios.put(id, unidades + (necesarios.containsKey(id) ? necesarios.get(id) : 0));
-            }
-        }
-        Map<Long, Ingrediente> ingredientes = new LinkedHashMap<Long, Ingrediente>();
-        // Bloqueo de filas en la transacción: dos pedidos de Android no consumen el mismo stock.
-        for (Map.Entry<Long, Integer> e : necesarios.entrySet()) {
-            Ingrediente i = JPA.em().find(Ingrediente.class, e.getKey(), LockModeType.PESSIMISTIC_WRITE);
-            if (i != null) JPA.em().refresh(i, LockModeType.PESSIMISTIC_WRITE);
-            if (i == null || i.stock < e.getValue()) {
-                falloJson(409, "No hay suficiente stock de " + (i == null ? "un ingrediente" : i.nombre) + ".");
-                return;
-            }
-            ingredientes.put(e.getKey(), i);
-        }
-        // Solo modificamos la base de datos si se han validado TODOS los platos e ingredientes.
-        for (Map.Entry<Long, Integer> e : necesarios.entrySet()) {
-            Ingrediente i = ingredientes.get(e.getKey());
-            i.stock -= e.getValue();
-            i.save();
-        }
-        Pedido pedido = new Pedido(total / 100.0, new Date(), 1, u).save();
-        for (Map.Entry<Long, Integer> e : compra.entrySet()) {
-            new LineaPedido(precios.get(e.getKey()) / 100.0, e.getValue(), pedido, platos.get(e.getKey())).save();
+        Pedido pedido;
+        try {
+            pedido = PedidoService.crear(u, compra);
+        } catch (PedidoException e) {
+            falloJson(e.codigo, e.getMessage());
+            return;
         }
         JsonObject salida = respuestaOk();
         salida.addProperty("id", pedido.id);
-        salida.addProperty("centimos", total);
+        salida.addProperty("centimos", Math.round(pedido.total() * 100));
         salida.addProperty("mensaje", "Pedido realizado correctamente.");
         renderJSON(salida);
     }
@@ -211,25 +172,6 @@ public class AndroidApi extends Controller {
         return null;
     }
 
-    /** Descompone la entrada del carrito. Devuelve null si cualquier par es inválido. */
-    static Map<Long, Integer> leerCarrito(String carrito) {
-        if (carrito == null || carrito.trim().isEmpty() || carrito.length() > 1500) return null;
-        String[] pares = carrito.split(",", -1);
-        if (pares.length > 50) return null;
-        Map<Long, Integer> compra = new LinkedHashMap<Long, Integer>();
-        try {
-            for (String par : pares) {
-                String[] partes = par.split(":", -1);
-                if (partes.length != 2) return null;
-                long id = Long.parseLong(partes[0]);
-                int cantidad = Integer.parseInt(partes[1]);
-                if (id <= 0 || cantidad < 1 || cantidad > MAX_CANTIDAD || compra.containsKey(id)) return null;
-                compra.put(id, cantidad);
-            }
-        } catch (NumberFormatException e) { return null; }
-        return compra;
-    }
-
     /** Construye la respuesta de perfil sin campos privados. */
     private static JsonObject usuario(User u) {
         JsonObject j = respuestaOk();
@@ -245,7 +187,7 @@ public class AndroidApi extends Controller {
         j.addProperty("id", p.id);
         j.addProperty("fecha", p.fecha == null ? 0 : p.fecha.getTime());
         j.addProperty("estado", p.estado);
-        j.addProperty("centimos", p.precio_total == null ? 0 : Math.round(p.precio_total * 100));
+        j.addProperty("centimos", Math.round(p.total() * 100));
         j.addProperty("cliente", p.usuario == null ? "" : p.usuario.nombre);
         JsonArray lineas = new JsonArray();
         List<LineaPedido> lista = LineaPedido.find("pedido.id = ?1", p.id).fetch();

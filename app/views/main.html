@@ -1,16 +1,43 @@
 <!DOCTYPE html>
 
-<html>
+<html lang="ca">
     <head>
         <title>#{get 'title' /}</title>
         <meta charset="${_response_encoding}">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" media="screen" href="@{'/public/stylesheets/main.css'}">
         #{get 'moreStyles' /}
         <link rel="shortcut icon" type="image/png" href="@{'/public/images/favicon.png'}">
     </head>
     <body>
-        #{doLayout /}
-        
+        <!-- Capçalera comuna a totes les pantalles -->
+        <header class="cabecera">
+            <div class="contenedor">
+                <a class="logo" href="@{Application.index()}">🍔 La Comuna</a>
+                <nav>
+                    #{if usuarioConectado}
+                    <span>Hola, <strong>${usuarioConectado.nombre}</strong></span>
+                    <a href="@{Application.logout()}">Tancar sessió</a>
+                    #{/if}
+                    #{else}
+                    <a href="@{Application.loginForm()}">Iniciar sessió</a>
+                    <a href="@{Application.registreForm()}">Registrar-se</a>
+                    #{/else}
+                </nav>
+            </div>
+        </header>
+
+        <main class="contenedor">
+            #{if flash.success}
+            <p class="aviso aviso-ok">${flash.success}</p>
+            #{/if}
+            #{if flash.error}
+            <p class="aviso aviso-error">${flash.error}</p>
+            #{/if}
+
+            #{doLayout /}
+        </main>
+
         <script src="@{'/public/javascripts/jquery-1.6.4.min.js'}" type="text/javascript" charset="${_response_encoding}"></script>
         #{get 'moreScripts' /}
     </body>

@@ -81,10 +81,10 @@ public class Application extends Controller {
         new LineaComida(1, c3, i2).save();
         new LineaComida(1, c3, i3).save();
 
-        Pedido p1 = new Pedido(8.5, new Date(), 1, u1).save();
+        Pedido p1 = new Pedido(new Date(), Pedido.PENDIENTE, u1).save();
         new LineaPedido(8.5, 1, p1, c2).save();
 
-        Pedido p2 = new Pedido(6.5 * 2, new Date(), 1, u2).save();
+        Pedido p2 = new Pedido(new Date(), Pedido.PENDIENTE, u2).save();
         new LineaPedido(6.5, 2, p2, c1).save();
     }
 

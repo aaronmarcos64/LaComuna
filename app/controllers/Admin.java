@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import models.*;
 import play.mvc.*;
+import services.PedidoService;
 import java.util.*;
 
 /** Pantalla d'administració. Només hi entren usuaris de tipus ADMIN (cuina). */
@@ -65,10 +66,9 @@ public class Admin extends Controller {
 
     // --- BAIXA DE COMANDES (PEDIDOS) ---
     public static void bajaPedido(Long id) {
-        Pedido p = Pedido.findById(id);
+        Pedido p = PedidoService.bloquear(Pedido.class, id);
         if (p != null) {
-            LineaPedido.delete("pedido.id = ?1", p.id);
-            p.delete();
+            PedidoService.eliminar(p);
             flash.success("Comanda #" + id + " eliminada.");
         }
         index();
@@ -77,8 +77,7 @@ public class Admin extends Controller {
     public static void deleteUltimoPedido() {
         Pedido p = Pedido.find("order by id desc").first();
         if (p != null) {
-            LineaPedido.delete("pedido.id = ?1", p.id);
-            p.delete();
+            PedidoService.eliminar(p);
             flash.success("Última comanda eliminada.");
         }
         index();

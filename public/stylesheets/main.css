@@ -1,0 +1,175 @@
+/* ===== La Comuna ===== */
+
+:root {
+    --naranja: #f4581c;
+    --naranja-claro: #ff7a45;   /* text i enllaços sobre fons fosc */
+    --fondo: #0f0e0d;
+    --caja: #211f1e;
+    --campo: #161514;
+    --linea: #3b3836;
+    --borde-campo: #7d7773;
+    --texto: #f5f3f1;
+    --gris: #b3adaa;
+}
+
+/* --- General --- */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--fondo);
+    color-scheme: dark;
+    color: var(--texto);
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+}
+
+.contenedor {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+main.contenedor { padding-top: 24px; padding-bottom: 48px; }
+
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 16px; }
+h2 { font-size: 21px; margin: 36px 0 12px; }
+h3 { font-size: 17px; margin: 0 0 12px; }
+
+a { color: var(--naranja-claro); }
+
+/* --- Capçalera --- */
+.cabecera {
+    background: var(--campo);
+    border-bottom: 1px solid var(--linea);
+}
+
+.cabecera .contenedor {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 20px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+.cabecera a { color: var(--texto); }
+.cabecera nav { display: flex; gap: 18px; }
+.cabecera .logo { color: var(--naranja); font-size: 23px; font-weight: 800; text-decoration: none; text-transform: uppercase; }
+
+/* --- Avisos --- */
+.aviso { margin: 0 0 20px; padding: 10px 14px; border-radius: 6px; }
+.aviso-ok { background: #16331f; color: #a9e5bb; }
+.aviso-error { background: #431713; color: #ffc0b5; }
+.oculto { display: none; }
+
+/* --- Formularis i botons --- */
+input, select, button { font: inherit; }
+
+input, select {
+    max-width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--borde-campo);
+    border-radius: 8px;
+    background: var(--campo);
+    color: inherit;
+}
+
+button {
+    padding: 8px 16px;
+    border: 1px solid var(--naranja);
+    border-radius: 8px;
+    background: var(--naranja);
+    color: #14100e;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button:hover { background: var(--naranja-claro); }
+
+button.secundario, button.peligro { background: transparent; color: var(--texto); border-color: var(--borde-campo); }
+button.secundario:hover { background: var(--linea); }
+button.peligro { color: var(--naranja-claro); border-color: var(--naranja); }
+button.peligro:hover { background: #3a170c; }
+button.pequeno { padding: 4px 10px; font-size: 14px; }
+
+a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 3px solid var(--texto);
+    outline-offset: 2px;
+}
+
+.fila, .fila form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cantidad { width: 72px; }
+.precio-input { width: 140px; }
+
+/* --- Caixes --- */
+.caja {
+    background: var(--caja);
+    border: 1px solid var(--linea);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+/* Login i registre */
+.caja-form { max-width: 420px; margin: 24px auto; padding: 28px; }
+.caja-form label { display: block; margin-bottom: 4px; font-weight: 600; }
+.caja-form input { width: 100%; margin-bottom: 16px; }
+
+/* --- Carta: filtre a l'esquerra i plats a la dreta --- */
+.zona-carta { display: grid; grid-template-columns: 250px 1fr; gap: 20px; align-items: start; margin-bottom: 20px; }
+.filtro { display: grid; gap: 12px; margin: 0; }
+.filtro h3 { margin: 0; }
+.filtro input { width: 100%; }
+
+.carta {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plato {
+    display: flex;
+    flex-direction: column;
+    background: var(--caja);
+    border: 1px solid var(--linea);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.plato h3 { margin: 0; font-size: 18px; }
+.plato-pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.precio { font-size: 19px; font-weight: 700; white-space: nowrap; }
+.ingredientes { flex: 1; margin: 6px 0 14px; color: var(--gris); font-size: 15px; }
+
+/* --- Comandes --- */
+.comanda-titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.comanda ul { margin: 8px 0 0; padding-left: 20px; color: var(--gris); }
+
+.estado { padding: 2px 10px; border: 1px solid var(--borde-campo); border-radius: 20px; font-size: 14px; }
+.estado-2 { border-color: var(--naranja); color: var(--naranja-claro); }
+.estado-3 { border-color: #a9e5bb; color: #a9e5bb; }
+
+/* --- Carret --- */
+button.redondo { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1; }
+.lateral { display: grid; gap: 20px; position: sticky; top: 20px; }
+.carrito { margin: 0; max-height: 60vh; overflow-y: auto; }
+.carrito p { margin: 0; color: var(--gris); }
+.carrito ul { margin: 0; padding: 0; list-style: none; }
+.carrito li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.controles { display: flex; align-items: center; gap: 8px; }
+.controles button.redondo { width: 30px; height: 30px; font-size: 16px; }
+.carrito .total { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; color: var(--texto); }
+.carrito form button { width: 100%; }
+
+/* --- Mòbil --- */
+@media (max-width: 760px) {
+    .zona-carta { grid-template-columns: 1fr; }
+    /* El carret queda fix a sota mentre es mira la carta */
+    .lateral { display: contents; }
+    .carrito { order: 3; position: sticky; bottom: 10px; max-height: 45vh; border-color: var(--naranja); }
+}

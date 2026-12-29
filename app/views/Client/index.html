@@ -1,94 +1,71 @@
 #{extends 'main.html' /}
-#{set title:'La Comuna - Client' /}
+#{set title:'Demanar - La Comuna' /}
+#{set 'moreScripts'}
+<script src="@{'/public/javascripts/carta.js'}" type="text/javascript" charset="${_response_encoding}"></script>
+<script src="@{'/public/javascripts/carrito.js'}" type="text/javascript" charset="${_response_encoding}"></script>
+#{/set}
 
-<div style="max-width: 900px; margin: 20px auto; font-family: sans-serif; line-height: 1.5;">
-    <header style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 10px;">
-        <h1>🍔 La Comuna</h1>
-        <div>
-            <span>Hola, <strong>${usuarioConectado.nombre}</strong></span> |
-            <a href="@{Application.logout()}">Tancar sessió</a>
-        </div>
-    </header>
+<h1>Fes la teva comanda</h1>
 
-    #{if flash.success}
-    <p style="color: #155724; background: #d4edda; padding: 10px; border-radius: 4px; margin-top: 15px;">${flash.success}</p>
-    #{/if}
-    #{if flash.error}
-    <p style="color: #721c24; background: #f8d7da; padding: 10px; border-radius: 4px; margin-top: 15px;">${flash.error}</p>
-    #{/if}
+<div class="zona-carta">
+<div class="lateral">
+#{filtroCarta /}
 
-    <h2>Carta disponible</h2>
-    <div style="background: #f4f4f4; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
-        <strong>Filtrar carta (JavaScript):</strong>
-        <input type="text" id="filtroNombre" onkeyup="filtrarCarta()" placeholder="Cercar per nom..." style="padding: 5px; margin-left: 8px;">
-        <input type="number" id="filtroPrecioMax" oninput="filtrarCarta()" placeholder="Preu màxim (€)" step="0.5" style="padding: 5px; width: 130px; margin-left: 8px;">
-        <button type="button" onclick="resetFiltros()" style="padding: 5px 10px; cursor: pointer;">Netejar filtres</button>
-    </div>
-
-    <ul id="listaComidas">
-        #{list items:comidas, as:'comida'}
-        <li class="item-comida" data-nombre="${comida.nombre.toLowerCase()}" data-precio="${comida.precio}" style="margin-bottom: 14px; border-bottom: 1px solid #eee; padding-bottom: 8px;">
-            <strong>${comida.nombre}</strong> — <span>${comida.precio} €</span>
-            <br>
-            <small style="color: #555;">
-                Ingredients:
-                #{list items:comida.lineascomida, as:'lc'}
-                ${lc.cantidad}x ${lc.ingrediente.nombre}${lc_isLast ? '' : ', '}
-                #{/list}
-            </small>
-
-            #{form @Client.crearPedido(), style:'margin-top: 6px;'}
-            <input type="hidden" name="comidaId" value="${comida.id}">
-            <input type="number" name="cantidad" value="1" min="1" max="10" style="width: 55px; padding: 4px;">
-            <button type="submit" style="padding: 4px 10px; cursor: pointer;">Demanar</button>
-            #{/form}
-        </li>
-        #{/list}
-    </ul>
-
-    <hr>
-
-    <h2>Les meves comandes</h2>
-    #{if pedidos}
-    <ul>
-        #{list items:pedidos, as:'pedido'}
-        <li style="margin-bottom: 10px;">
-            <strong>Comanda #${pedido.id}</strong> — Total: ${pedido.precio_total} €
-            <ul>
-                #{list items:pedido.lineaspedido, as:'lp'}
-                <li>${lp.cantidad}x ${lp.comida.nombre} (${lp.precio_unitario} €)</li>
-                #{/list}
-            </ul>
-        </li>
-        #{/list}
-    </ul>
-    #{/if}
-    #{else}
-    <p>Encara no has fet cap comanda.</p>
-    #{/else}
+<div id="carrito" class="caja carrito" data-usuario="${usuarioConectado.id}" data-vaciar="${flash.vaciarCarrito}">
+    <h3>El teu carret</h3>
+    <p id="carritoVacio">Encara és buit. Afegeix plats amb el botó +.</p>
+    <ul id="lineasCarrito"></ul>
+    #{form @Client.crearPedido(), id:'formCarrito', class:'oculto'}
+    <input type="hidden" id="campoCarrito" name="carrito">
+    <p class="total"><span>Total</span> <span id="totalCarrito" class="precio"></span></p>
+    <button type="submit">Fer comanda</button>
+    #{/form}
+</div>
 </div>
 
-<script>
-    // 1. Filtro dinámico en JavaScript (Nombre + Precio máximo)
-    function filtrarCarta() {
-        var texto = document.getElementById("filtroNombre").value.toLowerCase();
-        var precioMax = parseFloat(document.getElementById("filtroPrecioMax").value);
-        var items = document.getElementsByClassName("item-comida");
+<ul class="carta">
+    #{list items:comidas, as:'comida'}
+    <li class="plato item-comida" data-nombre="${comida.nombre.toLowerCase()}" data-precio="${comida.precio}">
+        <h3>${comida.nombre}</h3>
+        <p class="ingredientes">
+            #{list items:comida.lineascomida, as:'lc'}
+            ${lc.cantidad}x ${lc.ingrediente.nombre}${lc_isLast ? '' : ', '}
+            #{/list}
+        </p>
+        <div class="plato-pie">
+            <span class="precio">${comida.precio.format('0.00')} €</span>
+            <button type="button" class="redondo" id="plato-${comida.id}" data-nombre="${comida.nombre}" data-precio="${comida.precio}"
+                    onclick="cambiarCantidad(${comida.id}, 1)" aria-label="Afegir ${comida.nombre} al carret">+</button>
+        </div>
+    </li>
+    #{/list}
+</ul>
+</div>
 
-        for (var i = 0; i < items.length; i++) {
-            var nombre = items[i].getAttribute("data-nombre");
-            var precio = parseFloat(items[i].getAttribute("data-precio"));
-
-            var cumpleNombre = nombre.indexOf(texto) !== -1;
-            var cumplePrecio = isNaN(precioMax) || precio <= precioMax;
-
-            items[i].style.display = (cumpleNombre && cumplePrecio) ? "" : "none";
-        }
-    }
-
-    function resetFiltros() {
-        document.getElementById("filtroNombre").value = "";
-        document.getElementById("filtroPrecioMax").value = "";
-        filtrarCarta();
-    }
-</script>
+<h2>Les meves comandes</h2>
+#{if pedidos}
+#{list items:pedidos, as:'pedido'}
+<div class="caja comanda">
+    <div class="comanda-titulo">
+        <span><strong>Comanda #${pedido.id}</strong></span>
+        <span class="fila">
+            <span class="estado estado-${pedido.estado}">${pedido.nombreEstado()}</span>
+            <span class="precio">${pedido.total().format('0.00')} €</span>
+            #{if pedido.estado == 1}
+            #{form @Client.cancelarPedido(pedido.id), onsubmit:"return confirm('Segur que vols cancel·lar aquesta comanda?')"}
+            <button type="submit" class="peligro pequeno">Cancel·lar</button>
+            #{/form}
+            #{/if}
+        </span>
+    </div>
+    <ul>
+        #{list items:pedido.lineaspedido, as:'lp'}
+        <li>${lp.cantidad}x ${lp.comida.nombre} (${lp.precio_unitario.format('0.00')} €)</li>
+        #{/list}
+    </ul>
+</div>
+#{/list}
+#{/if}
+#{else}
+<p>Encara no has fet cap comanda.</p>
+#{/else}

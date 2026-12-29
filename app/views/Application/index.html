@@ -1,69 +1,28 @@
 #{extends 'main.html' /}
-#{set title:'La Comuna - Inici' /}
+#{set title:'Carta - La Comuna' /}
+#{set 'moreScripts'}
+<script src="@{'/public/javascripts/carta.js'}" type="text/javascript" charset="${_response_encoding}"></script>
+#{/set}
 
-<div style="max-width: 900px; margin: 20px auto; font-family: sans-serif; line-height: 1.5;">
-    <header style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 10px;">
-        <h1>🍔 La Comuna</h1>
-        <div>
-            <a href="@{Application.loginForm()}">Iniciar sessió</a> |
-            <a href="@{Application.registreForm()}">Registrar-se</a>
+<h1>La nostra carta</h1>
+<p>Per fer una comanda, <a href="@{Application.loginForm()}">inicia sessió</a> o <a href="@{Application.registreForm()}">registra't</a>.</p>
+
+<div class="zona-carta">
+#{filtroCarta /}
+
+<ul class="carta">
+    #{list items:comidas, as:'comida'}
+    <li class="plato item-comida" data-nombre="${comida.nombre.toLowerCase()}" data-precio="${comida.precio}">
+        <h3>${comida.nombre}</h3>
+        <p class="ingredientes">
+            #{list items:comida.lineascomida, as:'lc'}
+            ${lc.cantidad}x ${lc.ingrediente.nombre}${lc_isLast ? '' : ', '}
+            #{/list}
+        </p>
+        <div class="plato-pie">
+            <span class="precio">${comida.precio.format('0.00')} €</span>
         </div>
-    </header>
-
-    #{if flash.success}
-    <p style="color: #155724; background: #d4edda; padding: 10px; border-radius: 4px; margin-top: 15px;">${flash.success}</p>
-    #{/if}
-    #{if flash.error}
-    <p style="color: #721c24; background: #f8d7da; padding: 10px; border-radius: 4px; margin-top: 15px;">${flash.error}</p>
-    #{/if}
-
-    <h2>Carta disponible</h2>
-    <div style="background: #f4f4f4; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
-        <strong>Filtrar carta (JavaScript):</strong>
-        <input type="text" id="filtroNombre" onkeyup="filtrarCarta()" placeholder="Cercar per nom..." style="padding: 5px; margin-left: 8px;">
-        <input type="number" id="filtroPrecioMax" oninput="filtrarCarta()" placeholder="Preu màxim (€)" step="0.5" style="padding: 5px; width: 130px; margin-left: 8px;">
-        <button type="button" onclick="resetFiltros()" style="padding: 5px 10px; cursor: pointer;">Netejar filtres</button>
-    </div>
-
-    <ul id="listaComidas">
-        #{list items:comidas, as:'comida'}
-        <li class="item-comida" data-nombre="${comida.nombre.toLowerCase()}" data-precio="${comida.precio}" style="margin-bottom: 14px; border-bottom: 1px solid #eee; padding-bottom: 8px;">
-            <strong>${comida.nombre}</strong> — <span>${comida.precio} €</span>
-            <br>
-            <small style="color: #555;">
-                Ingredients:
-                #{list items:comida.lineascomida, as:'lc'}
-                ${lc.cantidad}x ${lc.ingrediente.nombre}${lc_isLast ? '' : ', '}
-                #{/list}
-            </small>
-        </li>
-        #{/list}
-    </ul>
-
-    <p>Per fer una comanda, <a href="@{Application.loginForm()}">inicia sessió</a> o <a href="@{Application.registreForm()}">registra't</a>.</p>
+    </li>
+    #{/list}
+</ul>
 </div>
-
-<script>
-    // 1. Filtro dinámico en JavaScript (Nombre + Precio máximo)
-    function filtrarCarta() {
-        var texto = document.getElementById("filtroNombre").value.toLowerCase();
-        var precioMax = parseFloat(document.getElementById("filtroPrecioMax").value);
-        var items = document.getElementsByClassName("item-comida");
-
-        for (var i = 0; i < items.length; i++) {
-            var nombre = items[i].getAttribute("data-nombre");
-            var precio = parseFloat(items[i].getAttribute("data-precio"));
-
-            var cumpleNombre = nombre.indexOf(texto) !== -1;
-            var cumplePrecio = isNaN(precioMax) || precio <= precioMax;
-
-            items[i].style.display = (cumpleNombre && cumplePrecio) ? "" : "none";
-        }
-    }
-
-    function resetFiltros() {
-        document.getElementById("filtroNombre").value = "";
-        document.getElementById("filtroPrecioMax").value = "";
-        filtrarCarta();
-    }
-</script>
